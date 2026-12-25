@@ -105,7 +105,7 @@ body:not(.touch) #acts{bottom:calc(10px + env(safe-area-inset-bottom));grid-temp
 @keyframes fl{0%{opacity:0;background:rgba(255,230,160,.85);transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}30%{background:rgba(255,230,160,0);transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 </style>
 <div id="apo" class="panel hide"></div>
-<div id="menu" class="hide"><div id="logo"><h1>MESTRE<br>DOS DINOS</h1><p>A ILHA PERDIDA</p></div><div id="menubtns"></div></div>
+<div id="menu" class="hide"><div id="logo"><h1>MESTRE<br>DOS DINOS</h1><p>A ILHA PERDIDA</p><p style="margin-top:8px;font-size:24px;font-weight:900;color:#ffe27a;text-shadow:0 0 12px #ffb000">🎉 Parabéns Yuri! 🎉</p></div><div id="menubtns"></div></div>
 <style>
 #bbtns.boss{grid-template-columns:repeat(2,1fr)}#bbtns.boss button{min-height:56px;font-size:15px}#bbtns.boss.qte{grid-template-columns:repeat(4,1fr)}#bbtns.boss.qte i{font-size:24px}.cmd{font-size:52px;line-height:1.1;color:#ffe27a}.bar.tempo i{background:linear-gradient(90deg,#ff3a1a,#ffd040);transition:none}#bmsg .bar.tempo{margin:4px 0;height:8px}
 #apo{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;width:min(220px,calc(100vw - 130px));padding:6px 10px;text-align:center;border-radius:10px;border-color:#ff5a2a}#apo b{display:block;color:#ff9a5a;font-size:13px}#apo span{font-size:26px;font-weight:bold}#apo small{display:block;font-size:11px}#apo button{min-height:44px;width:100%;margin-top:5px}#apo .bar{height:8px}
@@ -2212,7 +2212,8 @@ function start(fresh){
  P.pos.set(S.x,Math.max(height(S.x,S.z),-1),S.z);P.yaw=S.yaw;P.mounted=P.flying=false;P.vy=P.speed=0;cam.yaw=P.yaw+Math.PI;cam.pitch=.28;cam.pos.copy(P.pos).add(V(0,6,10));cam.look.copy(P.pos);
  spawnMine();spawnWild();
  $('menu').classList.add('hide');$('hud').classList.remove('hide');updateHUD();
- if(fresh){flash('Reino dos Dinos','Fale com a pesquisadora Lia');save()}
+ if(fresh)save();
+ flash('🎉 Parabéns Yuri! 🎉',fresh?'Fale com a pesquisadora Lia':'');
 }
 function drawFace(){const x=$('face').getContext('2d');x.fillStyle='#2b1e63';x.fillRect(0,0,96,96);x.fillStyle='#2f4f9e';x.beginPath();x.ellipse(48,100,36,30,0,0,7);x.fill();x.fillStyle='#e0a57c';x.beginPath();x.arc(48,48,24,0,7);x.fill();x.fillStyle='#4a2a17';x.beginPath();x.arc(48,42,27,3.05,6.4);x.quadraticCurveTo(52,34,22,48);x.fill();x.fillStyle='#1c130f';for(const e of[39,57]){x.beginPath();x.arc(e,50,3,0,7);x.fill()}x.strokeStyle='#8a4a34';x.lineWidth=2;x.beginPath();x.arc(48,58,7,.3,2.8);x.stroke()}
 function updateHUD(){
@@ -2298,7 +2299,7 @@ function skyMessage(){
   /* uma em cada direção, para aparecer para qualquer lado que se olhe */
   skyMsg=[0,1,2,3].map(i=>{const m=new T.Sprite(mat);m.scale.set(130,32.5,1);m.userData.a=Math.PI+i*Math.PI/2;scene.add(m);return m});
  }
- for(const m of skyMsg)m.position.set(camera.position.x+Math.sin(m.userData.a)*300,camera.position.y+48+Math.sin(U.time.value*.8+m.userData.a)*2,camera.position.z+Math.cos(m.userData.a)*300);
+ for(const m of skyMsg)m.position.set(camera.position.x+Math.sin(m.userData.a)*300,camera.position.y+36+Math.sin(U.time.value*.8+m.userData.a)*2,camera.position.z+Math.cos(m.userData.a)*300);
 }
 function render(){skyMessage();updateNearGrass(mode==='menu'?mine.m.root.position:P.pos);if(frameNo++%2===0)renderReflection();renderFrame()}
 function loop(now){
