@@ -2286,7 +2286,21 @@ function tick(dt){
  const here=updateIsles(paused?0:dt,P.pos);updateSpace(paused?0:dt,U.time.value);updateBaby(paused?0:dt,U.time.value);if(inSpace())spaceSky();if(apo)apoSky();if(battle?isBig(battle.w.sp)||isBig(battle.d.sp):mine&&(P.mounted||mode==='menu')&&isBig(mine.d.sp)){scene.fog.near=900;scene.fog.far=2400}if(here&&mode==='play'&&!battle&&!S.flags['isle_'+here.id]){S.flags['isle_'+here.id]=true;flash(here.name,'Nova ilha descoberta!');gainXP(120);checkMissions();save()}
  uiT+=dt;if(mode==='play'&&!battle&&!launch&&uiT>.15){uiT=0;updateHUD();hudExtra()}
 }
-function render(){updateNearGrass(mode==='menu'?mine.m.root.position:P.pos);if(frameNo++%2===0)renderReflection();renderFrame()}
+/* ---------- mensagem no céu ---------- */
+let skyMsg=null;
+function skyMessage(){
+ if(!skyMsg){
+  const c=document.createElement('canvas');c.width=1024;c.height=256;
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+  const draw=()=>{const x=c.getContext('2d');x.clearRect(0,0,1024,256);x.font='900 112px Cinzel, Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.shadowColor='#ffb000';x.shadowBlur=30;x.lineWidth=16;x.strokeStyle='#3a1f66';x.strokeText('Parabéns Yuri!',512,128,960);x.shadowBlur=0;x.fillStyle='#ffe27a';x.fillText('Parabéns Yuri!',512,128,960);tex.needsUpdate=true};
+  draw();document.fonts?.load('900 112px Cinzel').then(draw,()=>{});
+  const mat=new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog:false,toneMapped:false});
+  /* uma em cada direção, para aparecer para qualquer lado que se olhe */
+  skyMsg=[0,1,2,3].map(i=>{const m=new T.Sprite(mat);m.scale.set(130,32.5,1);m.userData.a=Math.PI+i*Math.PI/2;scene.add(m);return m});
+ }
+ for(const m of skyMsg)m.position.set(camera.position.x+Math.sin(m.userData.a)*300,camera.position.y+48+Math.sin(U.time.value*.8+m.userData.a)*2,camera.position.z+Math.cos(m.userData.a)*300);
+}
+function render(){skyMessage();updateNearGrass(mode==='menu'?mine.m.root.position:P.pos);if(frameNo++%2===0)renderReflection();renderFrame()}
 function loop(now){
  if(window.__stop)return;const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);
  tick(dt);render();
