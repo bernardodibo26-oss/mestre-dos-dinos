@@ -105,6 +105,9 @@ body:not(.touch) #acts{bottom:calc(10px + env(safe-area-inset-bottom));grid-temp
 @keyframes fl{0%{opacity:0;background:rgba(255,230,160,.85);transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}30%{background:rgba(255,230,160,0);transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 </style>
 <div id="apo" class="panel hide"></div>
+<button id="netchip" class="hide"></button>
+<style>#netchip{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;min-height:32px;padding:4px 10px;font-size:12px;white-space:nowrap}#netchip.hide{display:none}
+.netin{width:100%;max-width:280px;min-height:44px;padding:8px 12px;font-size:18px;text-align:center;color:var(--ink);background:#0d1334;border:1px solid var(--gold2);border-radius:12px;-webkit-user-select:text;user-select:text;touch-action:auto}</style>
 <div id="menu" class="hide"><div id="logo"><h1>MESTRE<br>DOS DINOS</h1><p>A ILHA PERDIDA</p><p style="margin-top:8px;font-size:24px;font-weight:900;color:#ffe27a;text-shadow:0 0 12px #ffb000">🎉 Parabéns Yuri! 🎉</p></div><div id="menubtns"></div></div>
 <style>
 #bbtns.boss{grid-template-columns:repeat(2,1fr)}#bbtns.boss button{min-height:56px;font-size:15px}#bbtns.boss.qte{grid-template-columns:repeat(4,1fr)}#bbtns.boss.qte i{font-size:24px}.cmd{font-size:52px;line-height:1.1;color:#ffe27a}.bar.tempo i{background:linear-gradient(90deg,#ff3a1a,#ffd040);transition:none}#bmsg .bar.tempo{margin:4px 0;height:8px}
@@ -2166,7 +2169,7 @@ const SHEETS={baby:babySheet,babyCatch:babyCatchSheet,
   title('Fim do Mundo');b.appendChild(el('p','','<b>Sobreviva por 2 minutos</b> à chuva de milhares de meteoros. Os que podem te acertar mostram um <b>círculo vermelho</b> no chão. Correr, montar e voar ajudam.<br><br>Quem sobrevive enfrenta o <b>Rex do Inferno</b>. É uma única batalha, sem fuga. O fogo dele é muito forte: quando atacar, escolha <b>Defender</b> (garra ou cauda) ou <b>Esquivar</b> (fogo) antes do tempo acabar. Só se acertar ele fica indefeso e você ataca (no máximo 2 poções). Sem vida, ele fica tonto: acerte os <b>8 comandos</b> para domá-lo. Se perder, só sobrevivendo outra vez.<br><br>Desmaiar aqui não tira nada do seu reino.'));const r=el('div','row');r.appendChild(btn('Agora não',closeSheet));r.appendChild(btn('☄️ Começar',apoStart));b.appendChild(r)},
  apoEnd(b,{kind,secs,hard}){const sp=hard?'supremo':'inferno',nm=SPECIES[sp].name,T0={dead:['Você não sobreviveu',`Aguentou ${secs} segundos de 120.`],lost:['O '+nm+' venceu','Sua chance desta vez acabou. Sobreviva de novo para ter outra.'],tamed:['🔥 Você domou o '+nm+'!','Ele está na sua coleção. Toque em Usar para montar nele.'],again:['🏆 Você venceu o '+nm+'!',`Prêmio: ${hard?1000:500} 🪙, ${hard?200:100} 💎 e treino extra para o seu ${nm}.`]}[kind];title(T0[0]);b.appendChild(el('p','',T0[1]));if(kind==='tamed')b.appendChild(el('div','card',`<img alt="${nm}" src="${thumb(sp)}">`));const r=el('div','row');r.appendChild(btn('Tentar de novo',()=>apoStart(hard)));if(kind==='tamed')r.appendChild(btn('Usar agora',()=>{closeSheet();useDragon(S.dragons.findIndex(d=>d.sp===sp))}));r.appendChild(btn('Voltar ao jogo',closeSheet));b.appendChild(r)},
  pause(b){title('Pausa');const r=el('div','row');r.style.flexDirection='column';r.style.alignItems='stretch';
-  [['Continuar',closeSheet],apo?['Desistir do Fim do Mundo',()=>{closeSheet();apoClear();travel(0,44);spawnWild()}]:['☄️ Fim do Mundo',()=>openSheet('apoStart')],...(apo?[]:[['🔥 Fim do Mundo HARD',()=>openSheet('apoStart',true)]]),['Missões',()=>openSheet('missions')],['Coleção',()=>openSheet('collection')],['Ovos',()=>openSheet('eggs')],['Configurações',()=>openSheet('settings')],['Ajuda',()=>openSheet('help')],['Salvar e sair ao menu',()=>{const ok=save();closeSheet();toast(ok?'Jogo salvo':'Este navegador bloqueou o salvamento');toMenu()}]].forEach(([n,f])=>r.appendChild(btn(n,f)));b.appendChild(r)},
+  [['Continuar',closeSheet],apo?['Desistir do Fim do Mundo',()=>{closeSheet();apoClear();travel(0,44);spawnWild()}]:['☄️ Fim do Mundo',()=>openSheet('apoStart')],...(apo?[]:[['🔥 Fim do Mundo HARD',()=>openSheet('apoStart',true)]]),['🌐 Jogar on-line',()=>openSheet('online')],['Missões',()=>openSheet('missions')],['Coleção',()=>openSheet('collection')],['Ovos',()=>openSheet('eggs')],['Configurações',()=>openSheet('settings')],['Ajuda',()=>openSheet('help')],['Salvar e sair ao menu',()=>{const ok=save();closeSheet();toast(ok?'Jogo salvo':'Este navegador bloqueou o salvamento');toMenu()}]].forEach(([n,f])=>r.appendChild(btn(n,f)));b.appendChild(r)},
  settings(b){title('Configurações');const row=(n,ctl)=>{const r=el('div','row',`<span>${n}</span>`);r.appendChild(ctl);b.appendChild(r)};
   const t=el('div','tabs');for(const k in PRESETS)t.appendChild(btn(PRESETS[k].label,()=>{Object.assign(CFG,PRESETS[k],{q:k});applyCfg();openSheet('settings')},{sel:CFG.q===k}));row('Qualidade gráfica',t);
   const sel=(key,opts)=>{const s=el('select');opts.forEach(([v,n])=>{const o=el('option','',n);o.value=v;o.selected=CFG[key]==v;s.appendChild(o)});s.onchange=()=>{CFG[key]=+s.value;applyCfg()};return s};
@@ -2198,11 +2201,12 @@ function menuButtons(){
  m.appendChild(btn('NOVO JOGO',()=>has?openSheet('confirm'):start(true)));
  const ab=btn('☄️ FIM DO MUNDO',()=>openSheet('apoStart'));ab.className='apobtn';m.appendChild(ab);
  const hb=btn('🔥 FIM DO MUNDO HARD',()=>openSheet('apoStart',true));hb.className='apobtn hard';m.appendChild(hb);
+ m.appendChild(btn('🌐 JOGAR ON-LINE',()=>openSheet('online')));
  m.appendChild(btn('COLEÇÃO',()=>openSheet('collection')));
  m.appendChild(btn('CONFIGURAÇÕES',()=>openSheet('settings')));
  m.appendChild(btn('CRÉDITOS',()=>openSheet('credits')));
 }
-function toMenu(){endBaby();endLaunch();apoClear();endDive();clearMeteors();mode='menu';paused=false;P.mounted=P.flying=false;S.hourSaved=S.hour;$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bond').classList.add('hide');P.pos.y=Math.max(height(P.pos.x,P.pos.z),0);player.root.position.copy(P.pos);mine.m.root.rotation.set(0,mine.yaw,0);mine.m.root.position.y=height(mine.m.root.position.x,mine.m.root.position.z);menuButtons()}
+function toMenu(){if(NET.status!=='off')netLeave();endBaby();endLaunch();apoClear();endDive();clearMeteors();mode='menu';paused=false;P.mounted=P.flying=false;S.hourSaved=S.hour;$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bond').classList.add('hide');P.pos.y=Math.max(height(P.pos.x,P.pos.z),0);player.root.position.copy(P.pos);mine.m.root.rotation.set(0,mine.yaw,0);mine.m.root.position.y=height(mine.m.root.position.x,mine.m.root.position.z);menuButtons()}
 function start(fresh){
  endBaby();endLaunch();apoClear();Au.init();
  if(fresh){S=freshSave();for(const k in S.taken)delete S.taken[k]}
@@ -2257,6 +2261,7 @@ function bindInput(){
  const up=e=>{if(look&&e.pointerId===look.id)look=null};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
  addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
   const c=e.code;if(['Tab','Space','ArrowUp','ArrowDown'].includes(c)&&mode==='play')e.preventDefault();
   if(battle){if(c==='Escape'&&!battle.busy&&!battle.w.boss)endBattle('Você recuou.');if(battle&&battle.w.boss){if(c.startsWith('Arrow'))e.preventDefault();if(!e.repeat)bossKey(c)}return}
   if(c==='Escape'){if(sheet)closeSheet();else if(mode==='play')openSheet('pause');return}
@@ -2274,6 +2279,7 @@ function bindInput(){
 let last=performance.now(),frames=0,fpsT=0,slow=0,frameNo=0;
 function tick(dt){
  U.time.value+=dt;const t=U.time.value;
+ netTick(dt);
  if(!paused){
   if(battle){updateBattle(dt);updateAnims(dt);updateParticles(dt)}
   else if(launch){updateLaunch(dt);updateParticles(dt)}
@@ -2339,6 +2345,117 @@ const DINOS={brasino:['ptero','Brasa','Pteranodonte','Seu companheiro alado. Voa
  supremo:['spino','Rei Supremo','Senhor do Apocalipse','Só enfrenta quem resiste ao Fim do Mundo HARD.']};
 for(const [k,[body,name,title,desc]] of Object.entries(DINOS))Object.assign(SPECIES[k],{body,name,title,desc});
 for(const it of Object.values(ITEMS))if(it.cat==='Ovos'&&it.sp)it.n='Ovo de '+SPECIES[it.sp].name;
+/* ---------- modo on-line: jogar com amigos (conexão direta entre os aparelhos) ---------- */
+const NET_LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',NET_PRE='mestredinos-',NET_MAX=4,NKEY='mestre-dinos-nome';
+const QUICK=['👋 Oi!','📍 Vem cá!','🦖 Olha meu dino!','🎉 Parabéns!'];
+const NET={peer:null,code:'',host:false,conns:[],players:new Map(),status:'off',error:'',t:0,name:String(store.get(NKEY)||'').slice(0,12),lastQuick:0,job:0};
+const netName=()=>NET.name||'Jogador';
+function netLib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src=NET_LIB;e.onload=()=>window.Peer?ok():no();e.onerror=()=>{e.remove();no()};document.head.appendChild(e)})}
+function netRefresh(){
+ const c=$('netchip');c.classList.toggle('hide',NET.status!=='on');c.textContent=`🌐 Sala ${NET.code} • ${NET.players.size+1}`;
+ if(sheet==='online')openSheet('online');
+}
+function netDrop(id){
+ const p=NET.players.get(id);if(!p)return;NET.players.delete(id);
+ scene.remove(p.who.root,p.tag);if(p.dino)scene.remove(p.dino.root);p.tag.material.map.dispose();p.tag.material.dispose();
+ toast(p.name+' saiu da sala');netRefresh();
+}
+function netLeave(error=''){
+ NET.job++;const peer=NET.peer;NET.peer=null;NET.conns=[];for(const id of[...NET.players.keys()])netDrop(id);
+ if(peer)peer.destroy();NET.status='off';NET.code='';NET.host=false;NET.error=error;netRefresh();if(error)toast(error);
+}
+const netSend=(c,m)=>{if(c.open)c.send(m)};
+async function netStart(code){
+ const host=!code;
+ if(host){const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=Array.from({length:5},()=>abc[Math.floor(Math.random()*abc.length)]).join('')}
+ code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==5){NET.error='O código tem 5 letras ou números.';return netRefresh()}
+ netLeave();const job=NET.job;NET.status='connecting';NET.host=host;NET.code=code;netRefresh();
+ try{await netLib()}catch(e){if(job===NET.job)netLeave('Sem conexão com o serviço on-line. Confira a internet.');return}
+ if(job!==NET.job)return;
+ const peer=NET.peer=host?new window.Peer(NET_PRE+code):new window.Peer(),live=()=>job===NET.job;
+ const ready=()=>{NET.status='on';if(mode!=='play')start(!S.flags.started);netRefresh();openSheet('online')};
+ setTimeout(()=>{if(live()&&NET.status==='connecting')netLeave('A conexão demorou demais. Tente de novo.')},15000);
+ peer.on('error',e=>{if(!live())return;if(e.type==='peer-unavailable')netLeave('Sala não encontrada. Confira o código.');else if(NET.status!=='on')netLeave('Não foi possível conectar. Tente de novo.')});
+ peer.on('open',()=>{if(!live())return;
+  if(host)return ready();
+  const c=peer.connect(NET_PRE+code);NET.conns=[c];
+  c.on('open',()=>{if(live())ready()});
+  c.on('data',m=>{if(!live()||!m)return;if(m.t==='full')return netLeave('A sala está cheia.');if(m.t==='bye')return netDrop(String(m.id));netReceive(String(m.id),m)});
+  c.on('close',()=>{if(live())netLeave('A sala foi fechada.')});
+ });
+ if(host)peer.on('connection',c=>{
+  c.on('open',()=>{if(!live())return;if(NET.conns.length>=NET_MAX-1){netSend(c,{t:'full'});return setTimeout(()=>c.close(),500)}NET.conns.push(c)});
+  c.on('data',m=>{if(!live()||!m||!NET.conns.includes(c))return;const msg={...m,id:c.peer};if(msg.t!=='s'&&msg.t!=='q')return;netReceive(c.peer,msg);for(const o of NET.conns)if(o!==c)netSend(o,msg)});
+  c.on('close',()=>{if(!live())return;NET.conns=NET.conns.filter(o=>o!==c);netDrop(c.peer);for(const o of NET.conns)netSend(o,{t:'bye',id:c.peer})});
+ });
+}
+/* dados vindos de fora são conferidos antes de usar */
+const netNums=a=>Array.isArray(a)&&a.length===4&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<5000);
+function netTag(name){
+ const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
+ x.font='900 54px Cinzel, Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#0d1334';x.strokeText(name,256,48,490);x.fillStyle='#ffe27a';x.fillText(name,256,48,490);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+ const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false}));s.scale.set(5,.94,1);return s;
+}
+function netReceive(id,m){
+ let p=NET.players.get(id);
+ if(m.t==='q'){if(p&&QUICK[m.i]&&performance.now()-p.quick>1500){p.quick=performance.now();toast(p.name+': '+QUICK[m.i])}return}
+ if(m.t!=='s'||!netNums(m.p)||!netNums(m.d)||!Object.hasOwn(SPECIES,m.sp)||SPECIES[m.sp].hidden)return;
+ if(!p){
+  if(NET.players.size>=NET_MAX-1)return;
+  const n=NET.players.size,who=makePerson([0xc0392b,0x8e44ad,0xd68910][n],[0x641e16,0x4a235a,0x7e5109][n],0x2a1a10),name=String(m.n||'Amigo').slice(0,12),tag=netTag(name);
+  who.root.position.set(m.p[0],m.p[1],m.p[2]);scene.add(who.root,tag);p={who,tag,name,dino:null,sp:'',quick:0};NET.players.set(id,p);toast(name+' entrou na sala!');netRefresh();
+ }
+ if(p.sp!==m.sp){if(p.dino)scene.remove(p.dino.root);p.sp=m.sp;p.dino=makeDragon(m.sp);p.dino.root.position.set(m.d[0],m.d[1],m.d[2]);p.dino.root.rotation.order='YXZ';scene.add(p.dino.root)}
+ p.s=m;p.seen=performance.now();
+}
+function netState(){
+ const r=mine.m.root,q=r.position,p=P.pos,n=v=>Math.round(v*100)/100;
+ return{t:'s',id:NET.peer.id,n:netName(),sp:mine.d.sp,p:[n(p.x),n(p.y),n(p.z),n(P.yaw)],d:[n(q.x),n(q.y),n(q.z),n(mine.yaw)],sc:n(r.scale.x),m:!!P.mounted,f:!!P.flying,v:n(Math.min(60,P.speed)),a:!!(battle||launch)};
+}
+function netTick(dt){
+ if(NET.status!=='on'||mode!=='play'||!mine)return;
+ NET.t-=dt;if(NET.t<=0){NET.t=.1;const m=netState();for(const c of NET.conns)netSend(c,m)}
+ const k=1-Math.exp(-10*dt),now=performance.now();
+ for(const p of NET.players.values()){
+  const s=p.s,who=p.who.root,d=p.dino.root,size=SPECIES[p.sp].size,show=!battle&&!s.a&&now-p.seen<8000;
+  who.visible=d.visible=p.tag.visible=show;
+  const far=Math.hypot(d.position.x-s.d[0],d.position.z-s.d[2])>30;
+  const sc=Number.isFinite(s.sc)?clamp(s.sc,size*.3,size*1.1):size;d.scale.setScalar(sc);
+  d.position.lerp(V(s.d[0],s.d[1],s.d[2]),far?1:k);d.rotation.y=angDamp(d.rotation.y,s.d[3],10,dt);
+  const speed=Number.isFinite(s.v)?s.v:0,gap=Math.hypot(s.d[0]-d.position.x,s.d[2]-d.position.z);
+  p.dino.lod(camera.position.distanceTo(d.position));
+  p.dino.update(dt,{mode:s.m?(s.f?'fly':speed>.5?'walk':'idle'):gap>.25?'walk':'idle',speed:s.m?speed:Math.min(8,gap*6)});
+  if(s.m){d.updateMatrixWorld();who.position.copy(p.dino.body.localToWorld(V(0,p.dino.seat[0]-.82/sc,p.dino.seat[1])));who.quaternion.copy(d.quaternion);p.who.update(dt,{ride:true,speed:speed*.4})}
+  else{const moving=Math.hypot(s.p[0]-who.position.x,s.p[2]-who.position.z);who.position.lerp(V(s.p[0],s.p[1],s.p[2]),far?1:k);who.rotation.set(0,s.p[3],0);p.who.update(dt,{speed:moving>.15?speed:0})}
+  p.tag.position.set(who.position.x,who.position.y+3.2,who.position.z);
+ }
+}
+function netQuick(i){
+ closeSheet();if(performance.now()-NET.lastQuick<1500)return;NET.lastQuick=performance.now();
+ for(const c of NET.conns)netSend(c,{t:'q',id:NET.peer.id,i});toast('Você: '+QUICK[i]);
+}
+SHEETS.online=b=>{
+ title('Jogar on-line');const row=()=>{const r=el('div','row');b.appendChild(r);return r},text=h=>b.appendChild(el('p','',h));
+ if(NET.status==='connecting'){text('Conectando…');row().appendChild(btn('Cancelar',()=>netLeave()));return}
+ if(NET.status==='on'){
+  text(`Código da sala: <b style="font-size:30px;letter-spacing:4px;color:#ffe27a">${NET.code}</b><br>Passe o código só para quem você conhece. ${NET.host?'A sala fica aberta enquanto o seu jogo estiver aberto e na tela.':''}`);
+  text(NET.players.size?'Na sala com você:':'Esperando os amigos entrarem…');
+  for(const p of NET.players.values()){const r=row(),n=el('span');n.textContent='🦖 '+p.name;r.appendChild(n);r.appendChild(btn('Ir até lá',()=>{if(apo)return toast('Saia do Fim do Mundo primeiro');closeSheet();travel(p.s.p[0]+3,p.s.p[2]+3)}))}
+  const q=row();QUICK.forEach((t,i)=>q.appendChild(btn(t,()=>netQuick(i))));
+  const r=row();r.appendChild(btn('Voltar ao jogo',closeSheet));r.appendChild(btn('Sair da sala',()=>netLeave()));return;
+ }
+ text('Jogue no mesmo mundo com até 3 amigos. Cada um no seu aparelho, com o seu dinossauro. Batalhas, itens e Fim do Mundo continuam individuais.');
+ if(NET.error){const e=el('p');e.textContent='⚠ '+NET.error;b.appendChild(e)}
+ const field=(hint,value,max)=>{const i=el('input','netin');i.placeholder=hint;i.value=value;i.maxLength=max;i.autocomplete='off';row().appendChild(i);return i};
+ const name=field('Seu apelido',NET.name,12),keep=()=>{NET.name=name.value.trim().slice(0,12);store.set(NKEY,NET.name)};name.oninput=keep;
+ row().appendChild(btn('➕ Criar sala',()=>{keep();NET.error='';netStart()}));
+ const code=field('Código do amigo','',5);code.style.textTransform='uppercase';
+ row().appendChild(btn('🚪 Entrar na sala',()=>{keep();NET.error='';netStart(code.value||'?')}));
+};
+$('netchip').onclick=()=>{if(mode==='play'&&!battle)openSheet('online')};
+addEventListener('pagehide',()=>{if(NET.status!=='off')netLeave()});
 const step=(p,msg)=>new Promise(r=>{$('loadbar').style.width=p+'%';$('loadmsg').textContent=msg;setTimeout(r,30)});
 (async()=>{
  const hot=window.claude?.hot;
