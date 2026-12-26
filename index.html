@@ -2275,7 +2275,7 @@ function bindInput(){
  });
  addEventListener('keyup',e=>delete input.keys[e.code]);
  addEventListener('blur',()=>{input.keys={};input.jx=input.jy=0});
- addEventListener('resize',applyCfg);
+ addEventListener('resize',()=>applyCfg(false));
  addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
 /* ---------- laço principal ---------- */
