@@ -105,6 +105,7 @@ body:not(.touch) #acts{bottom:calc(10px + env(safe-area-inset-bottom));grid-temp
 @keyframes fl{0%{opacity:0;background:rgba(255,230,160,.85);transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}30%{background:rgba(255,230,160,0);transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 </style>
 <div id="apo" class="panel hide"></div>
+<style>#quest.story{pointer-events:auto;cursor:pointer;border-color:#ffd860}</style>
 <button id="netchip" class="hide"></button>
 <style>#netchip{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;min-height:32px;padding:4px 10px;font-size:12px;white-space:nowrap}#netchip.hide{display:none}
 .netin{width:100%;max-width:280px;min-height:44px;padding:8px 12px;font-size:18px;text-align:center;color:var(--ink);background:#0d1334;border:1px solid var(--gold2);border-radius:12px;-webkit-user-select:text;user-select:text;touch-action:auto}</style>
@@ -1038,7 +1039,7 @@ function gainXP(n){S.xp+=n;while(S.lvl<100&&S.xp>=S.lvl*60){S.xp-=S.lvl*60;S.lvl
 function dragonXP(d,n){const before=stage(d);d.xp+=n;let up=false;while(d.level<100&&d.xp>=d.level*30){d.xp-=d.level*30;d.level++;up=true}
  if(up){toast(SPECIES[d.sp].name+' subiu para o nível '+d.level);if(stage(d)!==before){flash('Evolução!',SPECIES[d.sp].name+' agora é '+stage(d));if(d===active()&&!P.mounted)spawnMine()}}}
 function checkMissions(){while(S.done<MISSIONS.length&&MISSIONS[S.done][1](S)){const m=MISSIONS[S.done++];S.cry+=m[2];flash('Missão concluída ✓',m[0]+'  +'+m[2]+' 💎');gainXP(40);save()}}
-function save(){if(mode==='menu'&&!S.flags.started)return;S.x=P.pos.x;S.z=P.pos.z;S.yaw=P.yaw;return store.set(KEY,S)}
+function save(){if(mode==='menu'&&!S.flags.started)return;S.x=P.pos.x;S.z=P.pos.z;S.yaw=P.yaw;return store.set(S.story?STORY_KEY:KEY,S)}
 
 function useDragon(i){
  if(battle||mode!=='play')return false;if(P.dive){toast('Termine o salto antes de trocar');return false}if(P.flying){toast('Pouse antes de trocar de dinossauro');return false}
@@ -1335,7 +1336,7 @@ function captured(){
  const b=battle,sp=b.w.sp;S.dragons.push(newDragon(sp,b.lv));S.stats.captures++;release(b.w);
  flash('Capturado!',SPECIES[sp].name+' agora faz parte do seu reino');dragonXP(b.d,40);gainXP(100);endBattle();offerUse();
 }
-function win(){if(battle.w.boss)return bossDizzy();const b=battle,c=15+b.lv*3;S.coin+=c;S.cry+=b.lv;S.stats.wins++;dragonXP(b.d,20+b.lv*6);gainXP(25+b.lv*4);release(b.w);Au.coin();
+function win(){if(battle.w.boss)return bossDizzy();S.flags['beat_'+battle.w.sp]=true;const b=battle,c=15+b.lv*3;S.coin+=c;S.cry+=b.lv;S.stats.wins++;dragonXP(b.d,20+b.lv*6);gainXP(25+b.lv*4);release(b.w);Au.coin();
  endBattle(`Vitória! +${c} 🪙 +${b.lv} 💎. ${SPECIES[b.w.sp].name} fugiu e volta depois.`)}
 function endBattle(msg){const lost=battle&&battle.w.boss&&!battle.tamed;$('bbtns').className='';showTrees();camera.clearViewOffset();if(battle&&wilds.includes(battle.w)){const w=battle.w;w.hp=battle.hp;w.calm=12;w.angry=0}battle=null;anims.length=0;$('battle').classList.add('hide');$('hud').classList.remove('hide');$('toast').innerHTML='';$('toast').style.top='';if(msg)toast(msg);
  const p=mine.m.root.position,o=3+reach(active().sp);p.set(P.pos.x+o,height(P.pos.x,P.pos.z),P.pos.z);cam.yaw=P.yaw+Math.PI;checkMissions();save();updateHUD();if(lost)apoEnd('lost')}
@@ -1404,7 +1405,7 @@ function worldAttack(){
   if(veh)return damageVehicle(veh,Math.round(18+d.level*1.5+d.power*3));
   if(!w||!wilds.includes(w))return;const hit=damage(d.sp,w.sp,d.level+d.power*2,1);w.hp=Math.max(0,w.hp-hit.v);S.trust[w.sp]=Math.max(0,S.trust[w.sp]-8);w.m.state.react=.6;provoke(w);
   toast(`-${hit.v} em ${SPECIES[w.sp].name}${hit.eff>1?' • Muito eficaz!':''}`);
-  if(w.hp<=0){const lv=wildLv(w.sp),c=15+lv*3;S.coin+=c;S.cry+=lv;S.stats.wins++;dragonXP(d,20+lv*6);gainXP(25+lv*4);release(w);Au.coin();toast(`Vitória! +${c} 🪙 +${lv} 💎. ${SPECIES[w.sp].name} fugiu e volta depois.`);checkMissions();save()}
+  if(w.hp<=0){S.flags['beat_'+w.sp]=true;const lv=wildLv(w.sp),c=15+lv*3;S.coin+=c;S.cry+=lv;S.stats.wins++;dragonXP(d,20+lv*6);gainXP(25+lv*4);release(w);Au.coin();toast(`Vitória! +${c} 🪙 +${lv} 💎. ${SPECIES[w.sp].name} fugiu e volta depois.`);checkMissions();save()}
  });
 }
 function knockedOut(){
@@ -2169,7 +2170,7 @@ const SHEETS={baby:babySheet,babyCatch:babyCatchSheet,
   title('Fim do Mundo');b.appendChild(el('p','','<b>Sobreviva por 2 minutos</b> à chuva de milhares de meteoros. Os que podem te acertar mostram um <b>círculo vermelho</b> no chão. Correr, montar e voar ajudam.<br><br>Quem sobrevive enfrenta o <b>Rex do Inferno</b>. É uma única batalha, sem fuga. O fogo dele é muito forte: quando atacar, escolha <b>Defender</b> (garra ou cauda) ou <b>Esquivar</b> (fogo) antes do tempo acabar. Só se acertar ele fica indefeso e você ataca (no máximo 2 poções). Sem vida, ele fica tonto: acerte os <b>8 comandos</b> para domá-lo. Se perder, só sobrevivendo outra vez.<br><br>Desmaiar aqui não tira nada do seu reino.'));const r=el('div','row');r.appendChild(btn('Agora não',closeSheet));r.appendChild(btn('☄️ Começar',apoStart));b.appendChild(r)},
  apoEnd(b,{kind,secs,hard}){const sp=hard?'supremo':'inferno',nm=SPECIES[sp].name,T0={dead:['Você não sobreviveu',`Aguentou ${secs} segundos de 120.`],lost:['O '+nm+' venceu','Sua chance desta vez acabou. Sobreviva de novo para ter outra.'],tamed:['🔥 Você domou o '+nm+'!','Ele está na sua coleção. Toque em Usar para montar nele.'],again:['🏆 Você venceu o '+nm+'!',`Prêmio: ${hard?1000:500} 🪙, ${hard?200:100} 💎 e treino extra para o seu ${nm}.`]}[kind];title(T0[0]);b.appendChild(el('p','',T0[1]));if(kind==='tamed')b.appendChild(el('div','card',`<img alt="${nm}" src="${thumb(sp)}">`));const r=el('div','row');r.appendChild(btn('Tentar de novo',()=>apoStart(hard)));if(kind==='tamed')r.appendChild(btn('Usar agora',()=>{closeSheet();useDragon(S.dragons.findIndex(d=>d.sp===sp))}));r.appendChild(btn('Voltar ao jogo',closeSheet));b.appendChild(r)},
  pause(b){title('Pausa');const r=el('div','row');r.style.flexDirection='column';r.style.alignItems='stretch';
-  [['Continuar',closeSheet],apo?['Desistir do Fim do Mundo',()=>{closeSheet();apoClear();travel(0,44);spawnWild()}]:['☄️ Fim do Mundo',()=>openSheet('apoStart')],...(apo?[]:[['🔥 Fim do Mundo HARD',()=>openSheet('apoStart',true)]]),['🌐 Jogar on-line',()=>openSheet('online')],['Missões',()=>openSheet('missions')],['Coleção',()=>openSheet('collection')],['Ovos',()=>openSheet('eggs')],['Configurações',()=>openSheet('settings')],['Ajuda',()=>openSheet('help')],['Salvar e sair ao menu',()=>{const ok=save();closeSheet();toast(ok?'Jogo salvo':'Este navegador bloqueou o salvamento');toMenu()}]].forEach(([n,f])=>r.appendChild(btn(n,f)));b.appendChild(r)},
+  [['Continuar',closeSheet],apo?['Desistir do Fim do Mundo',()=>{closeSheet();apoClear();travel(0,44);spawnWild()}]:['☄️ Fim do Mundo',()=>openSheet('apoStart')],...(apo?[]:[['🔥 Fim do Mundo HARD',()=>openSheet('apoStart',true)]]),[S.story?'📖 História':'📖 Modo História',()=>openSheet(S.story?'story':'storyMenu')],['🌐 Jogar on-line',()=>openSheet('online')],['Missões',()=>openSheet('missions')],['Coleção',()=>openSheet('collection')],['Ovos',()=>openSheet('eggs')],['Configurações',()=>openSheet('settings')],['Ajuda',()=>openSheet('help')],['Salvar e sair ao menu',()=>{const ok=save();closeSheet();toast(ok?'Jogo salvo':'Este navegador bloqueou o salvamento');toMenu()}]].forEach(([n,f])=>r.appendChild(btn(n,f)));b.appendChild(r)},
  settings(b){title('Configurações');const row=(n,ctl)=>{const r=el('div','row',`<span>${n}</span>`);r.appendChild(ctl);b.appendChild(r)};
   const t=el('div','tabs');for(const k in PRESETS)t.appendChild(btn(PRESETS[k].label,()=>{Object.assign(CFG,PRESETS[k],{q:k});applyCfg();openSheet('settings')},{sel:CFG.q===k}));row('Qualidade gráfica',t);
   const sel=(key,opts)=>{const s=el('select');opts.forEach(([v,n])=>{const o=el('option','',n);o.value=v;o.selected=CFG[key]==v;s.appendChild(o)});s.onchange=()=>{CFG[key]=+s.value;applyCfg()};return s};
@@ -2199,6 +2200,7 @@ function menuButtons(){
  const m=$('menubtns');m.innerHTML='';const has=!!(S.flags.started);
  m.appendChild(btn('CONTINUAR',()=>start(false),{off:!has}));
  m.appendChild(btn('NOVO JOGO',()=>has?openSheet('confirm'):start(true)));
+ m.appendChild(btn('📖 MODO HISTÓRIA',()=>openSheet('storyMenu')));
  const ab=btn('☄️ FIM DO MUNDO',()=>openSheet('apoStart'));ab.className='apobtn';m.appendChild(ab);
  const hb=btn('🔥 FIM DO MUNDO HARD',()=>openSheet('apoStart',true));hb.className='apobtn hard';m.appendChild(hb);
  m.appendChild(btn('🌐 JOGAR ON-LINE',()=>openSheet('online')));
@@ -2206,7 +2208,7 @@ function menuButtons(){
  m.appendChild(btn('CONFIGURAÇÕES',()=>openSheet('settings')));
  m.appendChild(btn('CRÉDITOS',()=>openSheet('credits')));
 }
-function toMenu(){if(NET.status!=='off')netLeave();endBaby();endLaunch();apoClear();endDive();clearMeteors();mode='menu';paused=false;P.mounted=P.flying=false;S.hourSaved=S.hour;$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bond').classList.add('hide');P.pos.y=Math.max(height(P.pos.x,P.pos.z),0);player.root.position.copy(P.pos);mine.m.root.rotation.set(0,mine.yaw,0);mine.m.root.position.y=height(mine.m.root.position.x,mine.m.root.position.z);menuButtons()}
+function toMenu(){if(NET.status!=='off')netLeave();endBaby();endLaunch();apoClear();if(S.story){save();S=loadSave(KEY)||freshSave();P.pos.set(S.x,Math.max(height(S.x,S.z),0),S.z);P.yaw=S.yaw;spawnMine()}endDive();clearMeteors();mode='menu';paused=false;P.mounted=P.flying=false;S.hourSaved=S.hour;$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bond').classList.add('hide');P.pos.y=Math.max(height(P.pos.x,P.pos.z),0);player.root.position.copy(P.pos);mine.m.root.rotation.set(0,mine.yaw,0);mine.m.root.position.y=height(mine.m.root.position.x,mine.m.root.position.z);menuButtons()}
 function start(fresh){
  endBaby();endLaunch();apoClear();Au.init();
  if(fresh){S=freshSave();for(const k in S.taken)delete S.taken[k]}
@@ -2224,6 +2226,7 @@ function updateHUD(){
  $('lvl').textContent=S.lvl;$('xp').firstChild.style.width=S.xp/(S.lvl*60)*100+'%';$('hp').firstChild.style.width=S.hp+'%';$('en').firstChild.style.width=S.en+'%';
  $('cry').textContent=S.cry;$('coin').textContent=S.coin;const h=Math.floor(S.hour),mi=Math.floor((S.hour%1)*6)*10;$('clock').textContent=(h>=6&&h<18?'☀ ':'🌙 ')+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');$('weather').textContent=isleSky||WEATHER[weather][0];
  $('quest').textContent=S.done<MISSIONS.length?'🔸 '+MISSIONS[S.done][0]:'👑 Todas as missões concluídas!';
+ storyHUD();
  near=findNear();
  const bi=acts.interact;bi.lastChild.textContent=near?(near.t==='item'?'Coletar':near.t==='npc'?'Falar':near.t==='egg'?'Ovos':near.t==='home'?'Dormir':near.t==='rocket'?'Foguete':near.t==='portal'?'Portal':near.t==='baby'?'Capturar':near.t==='mine'?'Cuidar':'Ofertar'):'Interagir';bi.disabled=!near;bi.classList.toggle('sel',!!near);
  acts.mount.lastChild.textContent=P.flying?'Pousar':P.mounted?'Descer':'Montar';acts.mount.classList.toggle('sel',P.mounted);
@@ -2279,7 +2282,7 @@ function bindInput(){
 let last=performance.now(),frames=0,fpsT=0,slow=0,frameNo=0;
 function tick(dt){
  U.time.value+=dt;const t=U.time.value;
- netTick(dt);
+ netTick(dt);storyTick(dt);
  if(!paused){
   if(battle){updateBattle(dt);updateAnims(dt);updateParticles(dt)}
   else if(launch){updateLaunch(dt);updateParticles(dt)}
@@ -2456,6 +2459,76 @@ SHEETS.online=b=>{
 };
 $('netchip').onclick=()=>{if(mode==='play'&&!battle)openSheet('online')};
 addEventListener('pagehide',()=>{if(NET.status!=='off')netLeave()});
+/* ---------- modo história ---------- */
+const STORY_KEY='mestre-dinos-historia-v1';
+function loadSave(k){const d=store.get(k);if(!d||d.v!==1)return null;const f=freshSave();return Object.assign(f,d,{trust:Object.assign(f.trust,d.trust),stats:Object.assign(f.stats,d.stats)})}
+const levelUp=n=>{const d=S.dragons[0];d.level=Math.min(100,d.level+n)};
+const CHAPTERS=[
+ {name:'O sinal no céu',at:()=>[-4,37],goal:()=>S.flags.lia,
+  lines:[['Narrador','Numa noite clara, uma pedra em chamas riscou o céu da Ilha Perdida. Os dinossauros ficaram inquietos. Você e Brasa, seu pteranodonte, foram os primeiros a perceber.'],['Lia','Você viu aquilo? Venha até o abrigo, precisamos conversar!']],
+  todo:'Fale com a Lia no abrigo (toque em Falar)',gift:'2 peixes da Lia',reward:()=>{}},
+ {name:'Asas abertas',goal:()=>S.stats.flights>0,
+  lines:[['Lia','Aquela pedra é só a primeira. Há uma velha profecia: o Rex do Inferno acorda quando o céu pega fogo.'],['Lia','Para detê-lo, você precisa crescer como domador. Comece voando com a Brasa!']],
+  todo:'Toque em Montar e depois em Subir para voar',gift:'2 níveis para a Brasa',reward:()=>levelUp(2)},
+ {name:'Provisões para a jornada',goal:()=>S.stats.food>=3,
+  lines:[['Bram','Ei, domador! Ninguém salva o mundo de barriga vazia.'],['Bram','Junte 3 alimentos pela ilha: pimentas, peixes ou frutas. Chegue perto e toque em Coletar.']],
+  todo:'Colete 3 alimentos pela ilha',gift:'2 poções e 60 moedas',reward:()=>{give('pocao',2);S.coin+=60}},
+ {name:'A cantora do lago',at:()=>[LAKE.x-26,LAKE.z+12],goal:()=>owns('marelia'),
+  lines:[['Lia','Marélia, a parassaurolofo do lago, sente os tremores antes de todos. Precisamos dela ao nosso lado.'],['Lia','Ela gosta de peixe. Chegue devagar e ofereça comida até ela confiar, ou use um Orbe numa batalha.']],
+  todo:'Faça a Marélia se juntar a você (lago)',gift:'5 níveis para a Brasa e 3 orbes rubi',reward:()=>{levelUp(5);give('orbe_rubi',3)}},
+ {name:'O santuário esquecido',at:()=>[SANCT.x,SANCT.z],goal:()=>S.flags.sanct,
+  lines:[['Marélia','(Ela canta virada para o leste, sem parar.)'],['Lia','O canto aponta para o Santuário da Luz, no alto do penhasco. Só voando se chega lá. Monte na Brasa!']],
+  todo:'Voe até o Santuário da Luz, no penhasco a leste',gift:'7 níveis para a Brasa e 3 poções',reward:()=>{levelUp(7);give('pocao',3)}},
+ {name:'O rei da cratera',at:()=>[CRATER.x-8,CRATER.z-4],goal:()=>S.flags.beat_infernus||owns('infernus'),
+  lines:[['Narrador','No santuário, uma inscrição antiga: "Só quem vencer o rei da cratera poderá encarar o céu em chamas."'],['Lia','É o Tiranossauro Rex! Leve poções, use Defender e Esquivar, e não desista.']],
+  todo:'Vença ou capture o T-Rex na Cratera Infernal',gift:'8 níveis para a Brasa e 4 poções',reward:()=>{levelUp(8);give('pocao',4)}},
+ {name:'O céu em chamas',goal:()=>S.stats.inferno,
+  lines:[['Narrador','O chão treme. O céu fica vermelho. A profecia chegou.'],['Lia','Sobreviva à chuva de meteoros por 2 minutos. Depois, enfrente o Rex do Inferno. A ilha inteira conta com você!']],
+  todo:'Toque aqui para enfrentar o céu em chamas',gift:'o Rex do Inferno como companheiro',reward:()=>{S.coin+=500;S.cry+=200}}
+];
+let storyWait=0,beacon=null;
+function startStory(fresh){
+ if(mode==='play')save();
+ const saved=fresh?null:loadSave(STORY_KEY);S=saved||freshSave();
+ if(!saved){S.story={ch:0,seen:-1,done:''};S.flags.orbs=true}
+ closeSheet();start(false);save();storyWait=2;
+}
+function storyTick(dt){
+ const st=S.story,ch=st&&CHAPTERS[st.ch],at=ch&&ch.at&&mode==='play'&&!battle&&!apo&&!launch&&!inSpace()?ch.at():null;
+ /* facho de luz que mostra para onde ir */
+ if(at&&!beacon){beacon=new T.Mesh(new T.CylinderGeometry(1,1,90,16,1,true),new T.MeshBasicMaterial({color:0xffd860,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));scene.add(beacon)}
+ if(beacon){beacon.visible=!!at;if(at){beacon.position.set(at[0],Math.max(height(at[0],at[1]),0)+45,at[1]);beacon.visible=Math.hypot(P.pos.x-at[0],P.pos.z-at[1])>8}}
+ if(!st||mode!=='play'||paused||sheet||battle||apo||launch||P.dive){storyWait=2;return}
+ const met=ch&&ch.goal();
+ if(!met&&st.seen===st.ch)return;
+ storyWait-=dt;if(storyWait>0)return;storyWait=2;
+ if(met){ch.reward();st.done=ch.gift;st.ch++;Au.coin()}
+ st.seen=st.ch;save();updateHUD();openSheet('story');
+}
+function storyHUD(){
+ const q=$('quest'),st=S.story;q.classList.toggle('story',!!st);if(!st)return;
+ const ch=CHAPTERS[st.ch];q.textContent=ch?`📖 Cap. ${st.ch+1}: ${ch.todo}`:'📖 História concluída! Explore à vontade.';
+}
+SHEETS.story=b=>{
+ const st=S.story,ch=CHAPTERS[st.ch],text=h=>b.appendChild(el('p','',h));
+ title(ch?`Capítulo ${st.ch+1} de ${CHAPTERS.length}: ${ch.name}`:'Fim da história');
+ if(st.done)text(`✅ Capítulo concluído! Você ganhou ${st.done}.`);
+ for(const [who,line] of ch?ch.lines:[['Narrador','O céu voltou a ser azul. O Rex do Inferno, agora seu amigo, abaixa a cabeça diante de você.'],['Lia','Você conseguiu! De hoje em diante, todos vão chamar você de Mestre dos Dinos.']])b.appendChild(el('div','card',`<b class="cz">${who}</b><p>${line}</p>`)).style.marginBottom='6px';
+ if(ch)text(`<b>Objetivo:</b> ${st.ch===CHAPTERS.length-1?'Sobreviva ao Fim do Mundo e dome o Rex do Inferno':ch.todo}`);
+ const r=el('div','row');
+ if(st.ch===CHAPTERS.length-1){r.appendChild(btn('Ainda não',closeSheet));r.appendChild(btn('☄️ Enfrentar agora',()=>{closeSheet();apoStart()}))}
+ else r.appendChild(btn(ch?'Vamos lá!':'Continuar explorando',closeSheet));
+ b.appendChild(r);
+};
+SHEETS.storyMenu=(b,confirm)=>{
+ title('Modo História');const has=!!loadSave(STORY_KEY),r=el('div','row');
+ b.appendChild(el('p','',confirm?'Isso apaga o progresso da história e começa do capítulo 1. Continuar?':'<b>A profecia do céu em chamas</b><br>7 capítulos ao lado da Brasa. O progresso é salvo separado do modo livre.'));
+ if(confirm){r.appendChild(btn('Cancelar',()=>openSheet('storyMenu')));r.appendChild(btn('Apagar e recomeçar',()=>startStory(true)))}
+ else if(has){r.appendChild(btn('▶ Continuar história',()=>startStory(false)));r.appendChild(btn('Recomeçar',()=>openSheet('storyMenu',true)))}
+ else r.appendChild(btn('▶ Começar história',()=>startStory(true)));
+ b.appendChild(r);
+};
+$('quest').onclick=()=>{if(S.story&&mode==='play'&&!battle&&!apo)openSheet('story')};
 const step=(p,msg)=>new Promise(r=>{$('loadbar').style.width=p+'%';$('loadmsg').textContent=msg;setTimeout(r,30)});
 (async()=>{
  const hot=window.claude?.hot;
