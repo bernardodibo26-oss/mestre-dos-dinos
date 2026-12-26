@@ -235,7 +235,7 @@ const MISSIONS=[
  ['Salte do dinossauro e use o paraquedas',s=>s.stats.jumps>0,80],
  ['Destrua um navio ou um avião',s=>s.stats.ships+s.stats.planes>0,150]
 ];
-const KEY='mestre-dinos-save-v1', SKEY='mestre-dinos-config-v1';
+const KEY='mestre-dinos-save-v1', SKEY='mestre-dinos-config-v2';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const newDragon=(sp,level=1,fromEgg=false)=>({id:Date.now().toString(36)+Math.floor(Math.random()*1e4),sp,level,xp:0,fromEgg,food:80,water:80,rest:90,clean:80,love:60,speed:0,stamina:0,power:0});
 const freshSave=()=>({v:1,lvl:1,xp:0,hp:100,en:100,gone:{},cry:50,coin:60,x:0,z:44,yaw:Math.PI,hour:9,inv:{pimenta:2,peixe:1,pocao:1,orbe:5},equip:{},dragons:[newDragon('brasino',3)],active:0,trust:Object.fromEntries(Object.keys(SPECIES).map(k=>[k,0])),known:{},taken:{},egg:null,nest:1,done:0,flags:{},stats:{care:0,flights:0,food:0,eggs:0,hatched:0,trains:0,captures:0,wins:0,ships:0,planes:0,jumps:0}});
@@ -243,8 +243,8 @@ let S=freshSave();
 const stage=d=>d.level<5?'Filhote':d.level<10?'Jovem':'Adulto';
 const stageScale=d=>({Filhote:.72,Jovem:.9,Adulto:1.08})[stage(d)];
 
-function detectQuality(){const m=matchMedia('(pointer:coarse)').matches,c=navigator.hardwareConcurrency||4;return m?(c>=8?'medio':'baixo'):(c>=8?'alto':'medio')}
-const PRESETS={baixo:{res:.8,shadow:0,dist:260,grass:3500,part:150,reflect:false,post:false,label:'Baixo'},medio:{res:1,shadow:1024,dist:420,grass:9000,part:350,reflect:false,post:true,label:'Médio'},alto:{res:1.3,shadow:2048,dist:600,grass:18000,part:600,reflect:true,post:true,label:'Alto'},ultra:{res:2,shadow:4096,dist:850,grass:32000,part:900,reflect:true,post:true,label:'Ultra'}};
+function detectQuality(){const m=matchMedia('(pointer:coarse)').matches,c=navigator.hardwareConcurrency||4;return m?(c>=8?'alto':'medio'):(c>=4?'alto':'medio')}
+const PRESETS={baixo:{res:.8,shadow:1024,dist:300,grass:5000,part:150,reflect:false,post:false,label:'Baixo'},medio:{res:1,shadow:2048,dist:520,grass:14000,part:350,reflect:false,post:true,label:'Médio'},alto:{res:1.3,shadow:2048,dist:600,grass:18000,part:600,reflect:true,post:true,label:'Alto'},ultra:{res:2,shadow:4096,dist:850,grass:32000,part:900,reflect:true,post:true,label:'Ultra'}};
 let CFG=Object.assign({q:detectQuality(),sfx:.7,music:.4,sens:1,cam:0},store.get(SKEY)||{});
 if(!PRESETS[CFG.q])CFG.q='medio';
 CFG=Object.assign({},PRESETS[CFG.q],CFG);
@@ -802,8 +802,8 @@ function makeDragon(spKey){
  rim(skin,sp.fx);shiny.push(skin,horn_);
  const fat=v.fat||1,details=[],legs=[],wings=[],arms=[],neck=[],tail=[],lids=[];
  const grp=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
- const ell=(p,m,x,y,z,rx,ry,rz)=>{const o=mesh(new T.SphereGeometry(1,22,16),m,p,x,y,z);o.scale.set(rx,ry,rz);return o};
- const seg=(p,a,b,ra,rb,m=skin)=>taper(a,b,ra,rb,m,p,14);
+ const ell=(p,m,x,y,z,rx,ry,rz)=>{const o=mesh(new T.SphereGeometry(1,32,22),m,p,x,y,z);o.scale.set(rx,ry,rz);return o};
+ const seg=(p,a,b,ra,rb,m=skin)=>taper(a,b,ra,rb,m,p,20);
  const cone=(p,m,a,b,r,n=8)=>{const d=b.clone().sub(a),l=d.length(),o=mesh(new T.ConeGeometry(r,l,n),m,p);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o};
  /* cauda em cadeia: cada gomo balança sozinho */
  const makeTail=(start,pts,r0)=>{let p=grp(body,start[0],start[1],start[2]),prev=start;const n=pts.length;
@@ -2189,12 +2189,12 @@ const SHEETS={baby:babySheet,babyCatch:babyCatchSheet,
 $('close').onclick=()=>{Au.click();closeSheet()};
 
 function travel(x,z){endBaby();endLaunch();if(apo&&sheet==='map'){closeSheet();return toast('Não dá para fugir do Fim do Mundo pelo mapa')}endDive();clearMeteors();P.mounted=P.flying=P.landing=false;P.fs=P.vy=P.speed=0;P.pos.set(x,Math.max(height(x,z),0),z);player.root.position.copy(P.pos);player.root.rotation.set(0,P.yaw,0);const q=mine.m.root.position;q.set(x+4,Math.max(height(x+4,z),0),z);cam.pos.set(x,P.pos.y+8,z+14);cam.look.copy(P.pos);cam.yaw=0;save()}
-function applyCfg(){
- renderer.setPixelRatio(Math.min(2,Math.min(devicePixelRatio||1,1.5)*CFG.res));
+function applyCfg(keep=true){
+ renderer.setPixelRatio(Math.min(2,Math.min(devicePixelRatio||1,2)*CFG.res));
  renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.far=Math.max(3200,CFG.dist*2);camera.updateProjectionMatrix();
  const sh=CFG.shadow;sun.castShadow=sh>0;if(sh&&sun.shadow.mapSize.x!==sh){sun.shadow.mapSize.set(sh,sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  if(grass)grass.count=0;
- leafDetail();Au.vol();store.set(SKEY,CFG);
+ leafDetail();Au.vol();if(keep)store.set(SKEY,CFG);
 }
 function menuButtons(){
  const m=$('menubtns');m.innerHTML='';const has=!!(S.flags.started);
@@ -2316,7 +2316,7 @@ function loop(now){
  tick(dt);render();
  frames++;fpsT+=raw;if(fpsT>3){const fps=frames/fpsT;frames=0;fpsT=0;
   slow=fps<32&&!document.hidden&&!sheet?slow+1:0;
-  if(slow>=2){slow=0;if(CFG.res>.6){CFG.res=CFG.res>1?1:CFG.res>.8?.8:.6;CFG.reflect=false;CFG.post=false;applyCfg()}else if(CFG.shadow){CFG.shadow=0;CFG.grass=2500;applyCfg()}}}
+  if(slow>=2){slow=0;if(CFG.res>.8){CFG.res=CFG.res>1?1:.8;CFG.reflect=false}else if(CFG.post)CFG.post=false;else if(CFG.res>.6)CFG.res=.6;else if(CFG.shadow){CFG.shadow=0;CFG.grass=2500}else return requestAnimationFrame(loop);applyCfg(false)}}
  requestAnimationFrame(loop);
 }
 /* ---------- todos os bichos agora são dinossauros ---------- */
